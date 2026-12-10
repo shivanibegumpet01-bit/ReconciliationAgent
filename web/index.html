@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon Agent</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; background: #f4f6fa; }
+  h1 { font-size: 20px; }
+  #chat { background: #fff; border-radius: 8px; padding: 12px; height: 60vh; overflow-y: auto; border: 1px solid #d5dbe6; }
+  .msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; }
+  .user { background: #dce8ff; text-align: right; }
+  .bot { background: #eef1f6; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  input { flex: 1; padding: 10px; border: 1px solid #b8c2d4; border-radius: 6px; font-size: 15px; }
+  button { padding: 10px 16px; background: #1f3864; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .chips button { background: #fff; color: #1f3864; border: 1px solid #1f3864; margin: 8px 6px 0 0; font-size: 13px; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<h1>Finance Reconciliation Agent</h1>
+<div id="chat"></div>
+<div class="chips">
+  <button onclick="send('Which invoices have missing payments?')">Missing payments</button>
+  <button onclick="send('Which invoices have mismatched amounts?')">Mismatches</button>
+  <button onclick="send('Which vendor has the highest late fee?')">Highest late fee</button>
+</div>
+<div class="row">
+  <input id="q" placeholder="Ask about invoices, payments or contracts..." maxlength="500">
+  <button id="go" onclick="send()">Ask</button>
+</div>
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("q");
+const btn = document.getElementById("go");
+
+function add(text, cls) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.textContent = text;          // textContent prevents HTML injection
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function send(preset) {
+  const q = (preset || input.value).trim();
+  if (!q) return;
+  add(q, "user");
+  input.value = "";
+  btn.disabled = true;
+  add("Thinking...", "bot");
+  try {
+    const r = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q })
+    });
+    const data = await r.json();
+    chat.lastChild.textContent = r.ok ? data.answer : (data.detail || "Error");
+  } catch (e) {
+    chat.lastChild.textContent = "Could not reach the server.";
+  }
+  btn.disabled = false;
+}
+input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+</script>
+</body>
+</html>

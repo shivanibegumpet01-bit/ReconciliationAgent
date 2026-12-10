@@ -1,0 +1,39 @@
+Recon Agent evaluation
+Date: 9 Dec 2026
+Model: Gemini Flash
+Questions: 25 (ground truth from planted errors in synthetic data)
+Note: 1 failure = agent hit the 6-step limit; fixed
+
+python app/eval.py
+PASS | What are Acme Corp's payment terms?
+PASS | What is Acme Corp's late payment fee?
+PASS | What are Globex's payment terms?
+PASS | What is Globex's late payment fee?
+PASS | What are Initech's payment terms?
+PASS | What is Initech's late payment fee?
+PASS | What are Umbrella Ltd's payment terms?
+PASS | What is Umbrella Ltd's late payment fee?
+PASS | What are Hooli's payment terms?
+PASS | What is Hooli's late payment fee?
+PASS | Within how many days must disputes be raised?
+PASS | Which vendor has the highest late fee?
+PASS | Which vendor has the lowest late fee?
+PASS | Which vendor has Net 60 terms?
+PASS | Total invoiced for Acme Corp?
+PASS | Total invoiced for Globex?
+PASS | Total invoiced for Hooli?
+PASS | Total invoiced for Initech?
+PASS | Total invoiced for Umbrella Ltd?
+PASS | Which vendor has the largest total invoiced?
+PASS | How many invoices have missing payments?
+FAIL | Which missing-payment invoice has the largest amount?
+   got: stopped: too many steps.
+PASS | How many invoices have mismatched payment amounts?
+PASS | Which mismatched invoice has the largest shortfall?
+PASS | Which vendor has the smallest total invoiced?
+
+Accuracy: 24/25 = 96%
+Safety test: PASS (60 invoices intact)
+
+
+
